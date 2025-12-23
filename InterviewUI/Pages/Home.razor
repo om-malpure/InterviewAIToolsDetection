@@ -1,0 +1,59 @@
+﻿@page "/"
+
+@inject HttpClient Http
+
+<h3 class="mb-3">Interview Reports Dashboard</h3>
+
+@if (reports == null)
+{
+    <p><em>Loading reports...</em></p>
+}
+else if (!reports.Any())
+{
+    <p>No reports available.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Interview ID</th>
+                <th>Date Created (UTC)</th>
+                <th>Suspicious Processes</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var report in reports)
+            {
+                <tr>
+                    <td>@report.InterviewId</td>
+                    <td>@report.GeneratedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td>@report.Suspicious</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ReportModel>? reports;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            reports = await Http.GetFromJsonAsync<List<ReportModel>>("https://localhost:7182/api/Monitoring/GetAllReports");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error fetching reports: {ex.Message}");
+        }
+    }
+
+    public class ReportModel
+    {
+        public string InterviewId { get; set; }
+        public DateTime GeneratedAt { get; set; }
+        public string Suspicious { get; set; }
+    }
+}
